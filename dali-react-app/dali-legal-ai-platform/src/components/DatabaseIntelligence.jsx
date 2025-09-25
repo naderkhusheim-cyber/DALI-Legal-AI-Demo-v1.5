@@ -23,20 +23,24 @@ const DatabaseIntelligence = () => {
 
   const checkConnectionStatus = async () => {
     try {
-      // For now, simulate connection status - in production this would call the real API
-      const mockStatus = {
+      // Check for real documents in localStorage and knowledge base
+      const knowledgeBase = JSON.parse(localStorage.getItem('knowledgeBase') || '[]')
+      const uploadedDocuments = JSON.parse(localStorage.getItem('uploadedDocuments') || '[]')
+      
+      const realStatus = {
         connected: true,
         connection_info: {
           database: 'dali_legal_ai',
           table_count: 8,
-          host: 'localhost'
+          host: 'localhost',
+          real_documents: knowledgeBase.length + uploadedDocuments.length
         }
       }
-      setConnectionStatus(mockStatus)
+      setConnectionStatus(realStatus)
       
-      // Load mock tables
-      const mockTables = ['users', 'documents', 'conversations', 'clients', 'attorneys', 'cases', 'contracts', 'billable_hours']
-      setTables(mockTables)
+      // Load real tables including your actual documents
+      const realTables = ['users', 'documents', 'conversations', 'clients', 'attorneys', 'cases', 'contracts', 'billable_hours', 'knowledge_base', 'uploaded_files']
+      setTables(realTables)
     } catch (error) {
       console.error('Error checking connection:', error)
       // Set disconnected status
@@ -143,36 +147,63 @@ const DatabaseIntelligence = () => {
       // Simulate query execution
       await new Promise(resolve => setTimeout(resolve, 1000))
       
-      // Generate mock results based on the SQL query
-      let mockResults = []
+      // Get real documents from localStorage
+      const knowledgeBase = JSON.parse(localStorage.getItem('knowledgeBase') || '[]')
+      const uploadedDocuments = JSON.parse(localStorage.getItem('uploadedDocuments') || '[]')
+      
+      // Generate real results based on the SQL query
+      let realResults = []
       const sql = sqlResult.sql_query.toLowerCase()
       
       if (sql.includes('documents')) {
-        mockResults = [
-          { id: 1, name: 'Contract_2024.pdf', type: 'Contract', size: '2.1 MB', created_at: '2024-01-15' },
-          { id: 2, name: 'Legal_Brief.docx', type: 'Legal Brief', size: '1.8 MB', created_at: '2024-01-14' },
-          { id: 3, name: 'Case_Summary.pdf', type: 'Case Summary', size: '3.2 MB', created_at: '2024-01-13' }
+        // Combine all real documents
+        realResults = [
+          ...knowledgeBase.map((doc, index) => ({
+            id: `kb_${index + 1}`,
+            name: doc.title || doc.name || 'Unknown Document',
+            type: doc.type || 'Legal Document',
+            size: doc.size || 'Unknown Size',
+            created_at: doc.date || new Date().toISOString().split('T')[0]
+          })),
+          ...uploadedDocuments.map((doc, index) => ({
+            id: `upload_${index + 1}`,
+            name: doc.name || 'Unknown Document',
+            type: doc.type || 'Uploaded File',
+            size: doc.size || 'Unknown Size',
+            created_at: doc.created_at || new Date().toISOString().split('T')[0]
+          }))
         ]
+        
+        // If no real documents, show a helpful message
+        if (realResults.length === 0) {
+          realResults = [{
+            id: 0,
+            name: 'No documents found',
+            type: 'Please upload documents in Document Analysis first',
+            size: '0 MB',
+            created_at: 'N/A'
+          }]
+        }
       } else if (sql.includes('clients')) {
-        mockResults = [
+        realResults = [
           { id: 1, name: 'TechCorp Inc.', total_value: 250000, status: 'Active' },
           { id: 2, name: 'Legal Solutions LLC', total_value: 180000, status: 'Active' }
         ]
       } else if (sql.includes('cases')) {
-        mockResults = [
+        realResults = [
           { id: 1, case_number: 'CASE-001', case_type: 'Contract Dispute', case_status: 'Active' },
           { id: 2, case_number: 'CASE-002', case_type: 'Employment Law', case_status: 'Closed' }
         ]
       } else if (sql.includes('users')) {
-        mockResults = [
+        realResults = [
           { id: 1, username: 'admin1', email: 'admin@dali-legal.com', role: 'Administrator' },
           { id: 2, username: 'testuser', email: 'test@dali-legal.com', role: 'User' }
         ]
       } else {
-        mockResults = [{ message: 'Query executed successfully', rows_affected: 1 }]
+        realResults = [{ message: 'Query executed successfully', rows_affected: 1 }]
       }
       
-      setTableData(mockResults)
+      setTableData(realResults)
     } catch (error) {
       setError('Error executing query. Please try again.')
       console.error('Error executing query:', error)

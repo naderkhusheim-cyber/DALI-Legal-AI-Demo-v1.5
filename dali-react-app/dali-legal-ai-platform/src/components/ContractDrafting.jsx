@@ -16,93 +16,21 @@ const ContractDrafting = () => {
       timestamp: new Date()
     }
   ])
-  const [contractType, setContractType] = useState('employment')
-  const [contractData, setContractData] = useState({
-    companyName: '',
-    employeeName: '',
-    position: '',
-    salary: '',
-    startDate: '',
-    duration: ''
-  })
-  const [isGenerating, setIsGenerating] = useState(false)
 
-  const contractTemplates = {
-    employment: {
-      title: 'EMPLOYMENT CONTRACT',
-      content: `This Employment Contract ("Contract") is made and entered into as of ${contractData.startDate || '[Date]'}, by and between ${contractData.companyName || '[Company Name]'}, a corporation, and ${contractData.employeeName || '[Employee Name]'} ("Employee").
+  const contractContent = `EMPLOYMENT CONTRACT
 
-1. EMPLOYMENT
-   1.1 Position: Employee shall be employed as ${contractData.position || '[Position]'}.
-   1.2 Start Date: ${contractData.startDate || '[Start Date]'}
-   1.3 Duration: ${contractData.duration || '[Duration]'}
+This Employment Contract ("Contract") is made and entered into as of [Date], by and between [Company Name], a [State] corporation, with its principal place of business at [Employer], and [Employee Name], an individual residing at [Address] ("Employee").
 
-2. COMPENSATION
-   2.1 Salary: Employee shall receive a salary of ${contractData.salary || '[Salary]'} per year.
-   2.2 Payment: Salary shall be paid in accordance with company policy.
+1. Employment
+   1. Position
+      Employee agrees to employ Employee as a [Position]. Employee accepts such employment and agrees to perform the duties and responsibilities of the position.
 
-3. DUTIES AND RESPONSIBILITIES
-   3.1 Employee agrees to perform all duties assigned by the Company.
-   3.2 Employee shall devote full-time efforts to their duties.
-
-4. TERMINATION
-   4.1 Either party may terminate this agreement with 30 days written notice.
+   2. Duties
+      Employee shall perform the duties as may be assigned to Employee by Employer. Employee agrees to devote full time efforts to their duties and to the furtherance of Employer's interests.
 
 EMPLOYER                    EMPLOYEE
-_________________          _________________
-${contractData.companyName || '[Company Name]'}    ${contractData.employeeName || '[Employee Name]'}
 
-Date: _______________      Date: _______________`
-    },
-    service: {
-      title: 'SERVICE AGREEMENT',
-      content: `This Service Agreement ("Agreement") is made and entered into as of ${contractData.startDate || '[Date]'}, between ${contractData.companyName || '[Company Name]'} ("Client") and ${contractData.employeeName || '[Service Provider]'} ("Provider").
-
-1. SERVICES
-   1.1 Provider agrees to provide ${contractData.position || '[Services]'} to Client.
-   1.2 Services shall be performed in accordance with industry standards.
-
-2. COMPENSATION
-   2.1 Client shall pay Provider ${contractData.salary || '[Amount]'} for services rendered.
-   2.2 Payment terms: Net 30 days.
-
-3. TERM
-   3.1 This agreement shall commence on ${contractData.startDate || '[Start Date]'}.
-   3.2 Duration: ${contractData.duration || '[Duration]'}
-
-CLIENT                      PROVIDER
-_________________          _________________
-${contractData.companyName || '[Client Name]'}    ${contractData.employeeName || '[Provider Name]'}
-
-Date: _______________      Date: _______________`
-    },
-    nda: {
-      title: 'NON-DISCLOSURE AGREEMENT',
-      content: `This Non-Disclosure Agreement ("Agreement") is made and entered into as of ${contractData.startDate || '[Date]'}, between ${contractData.companyName || '[Company Name]'} ("Disclosing Party") and ${contractData.employeeName || '[Receiving Party]'} ("Receiving Party").
-
-1. CONFIDENTIAL INFORMATION
-   1.1 Receiving Party agrees to maintain confidentiality of all information disclosed.
-   1.2 Confidential information includes but is not limited to business plans, financial data, and proprietary information.
-
-2. OBLIGATIONS
-   2.1 Receiving Party shall not disclose confidential information to third parties.
-   2.2 Receiving Party shall use confidential information solely for business purposes.
-
-3. TERM
-   3.1 This agreement shall remain in effect for ${contractData.duration || '[Duration]'}.
-   3.2 Confidentiality obligations survive termination of this agreement.
-
-DISCLOSING PARTY            RECEIVING PARTY
-_________________          _________________
-${contractData.companyName || '[Company Name]'}    ${contractData.employeeName || '[Receiving Party]'}
-
-Date: _______________      Date: _______________`
-    }
-  }
-
-  const getContractContent = () => {
-    return contractTemplates[contractType]?.content || contractTemplates.employment.content
-  }
+Name: _______________      Name: _______________`
 
   const handleSendMessage = () => {
     if (!message.trim()) return
@@ -127,46 +55,6 @@ Date: _______________      Date: _______________`
       }
       setMessages(prev => [...prev, aiResponse])
     }, 1500)
-  }
-
-  const handleSaveContract = () => {
-    setIsGenerating(true)
-    setTimeout(() => {
-      alert('Contract saved successfully!')
-      setIsGenerating(false)
-    }, 1000)
-  }
-
-  const handleExportContract = () => {
-    setIsGenerating(true)
-    setTimeout(() => {
-      const contractText = getContractContent()
-      const blob = new Blob([contractText], { type: 'text/plain' })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `${contractTemplates[contractType]?.title || 'Contract'}.txt`
-      document.body.appendChild(a)
-      a.click()
-      document.body.removeChild(a)
-      URL.revokeObjectURL(url)
-      setIsGenerating(false)
-    }, 1000)
-  }
-
-  const handleShareContract = () => {
-    setIsGenerating(true)
-    setTimeout(() => {
-      if (navigator.share) {
-        navigator.share({
-          title: contractTemplates[contractType]?.title || 'Contract',
-          text: getContractContent(),
-        })
-      } else {
-        alert('Contract shared successfully! (Copy link feature coming soon)')
-      }
-      setIsGenerating(false)
-    }, 1000)
   }
 
   return (
@@ -260,17 +148,17 @@ Date: _______________      Date: _______________`
                   </div>
                 </div>
                 <div className="flex space-x-2">
-                  <Button size="sm" variant="outline" onClick={handleSaveContract} disabled={isGenerating}>
+                  <Button size="sm" variant="outline">
                     <Save className="w-4 h-4 mr-1" />
-                    {isGenerating ? 'Saving...' : 'Save'}
+                    Save
                   </Button>
-                  <Button size="sm" variant="outline" onClick={handleExportContract} disabled={isGenerating}>
+                  <Button size="sm" variant="outline">
                     <Download className="w-4 h-4 mr-1" />
-                    {isGenerating ? 'Exporting...' : 'Export'}
+                    Export
                   </Button>
-                  <Button size="sm" variant="outline" onClick={handleShareContract} disabled={isGenerating}>
+                  <Button size="sm" variant="outline">
                     <Share className="w-4 h-4 mr-1" />
-                    {isGenerating ? 'Sharing...' : 'Share'}
+                    Share
                   </Button>
                 </div>
               </div>
@@ -278,84 +166,19 @@ Date: _______________      Date: _______________`
             
             <CardContent className="flex-1 overflow-y-auto">
               <div className="bg-white p-6 rounded-lg border border-border min-h-full">
-                {/* Contract Type Selection */}
-                <div className="mb-4">
-                  <label className="text-sm font-medium mb-2 block">Contract Type:</label>
-                  <div className="flex space-x-2">
-                    <Button 
-                      size="sm" 
-                      variant={contractType === 'employment' ? 'default' : 'outline'}
-                      onClick={() => setContractType('employment')}
-                    >
-                      Employment
-                    </Button>
-                    <Button 
-                      size="sm" 
-                      variant={contractType === 'service' ? 'default' : 'outline'}
-                      onClick={() => setContractType('service')}
-                    >
-                      Service
-                    </Button>
-                    <Button 
-                      size="sm" 
-                      variant={contractType === 'nda' ? 'default' : 'outline'}
-                      onClick={() => setContractType('nda')}
-                    >
-                      NDA
-                    </Button>
-                  </div>
-                </div>
-
-                {/* Contract Data Form */}
-                <div className="mb-4 p-4 bg-gray-50 rounded-lg">
-                  <h4 className="text-sm font-medium mb-3">Contract Details:</h4>
-                  <div className="grid grid-cols-2 gap-3">
-                    <Input 
-                      placeholder="Company Name" 
-                      value={contractData.companyName}
-                      onChange={(e) => setContractData(prev => ({ ...prev, companyName: e.target.value }))}
-                    />
-                    <Input 
-                      placeholder="Employee/Party Name" 
-                      value={contractData.employeeName}
-                      onChange={(e) => setContractData(prev => ({ ...prev, employeeName: e.target.value }))}
-                    />
-                    <Input 
-                      placeholder="Position/Services" 
-                      value={contractData.position}
-                      onChange={(e) => setContractData(prev => ({ ...prev, position: e.target.value }))}
-                    />
-                    <Input 
-                      placeholder="Salary/Amount" 
-                      value={contractData.salary}
-                      onChange={(e) => setContractData(prev => ({ ...prev, salary: e.target.value }))}
-                    />
-                    <Input 
-                      placeholder="Start Date" 
-                      value={contractData.startDate}
-                      onChange={(e) => setContractData(prev => ({ ...prev, startDate: e.target.value }))}
-                    />
-                    <Input 
-                      placeholder="Duration" 
-                      value={contractData.duration}
-                      onChange={(e) => setContractData(prev => ({ ...prev, duration: e.target.value }))}
-                    />
-                  </div>
-                </div>
-
                 {/* Document Header */}
                 <div className="text-center mb-6 pb-4 border-b border-gray-200">
                   <div className="w-16 h-16 bg-gray-100 rounded-lg mx-auto mb-3 flex items-center justify-center">
                     <span className="text-xs text-gray-500">LOGO</span>
                   </div>
-                  <Badge variant="outline" className="mb-2">{contractTemplates[contractType]?.title || 'Contract'}</Badge>
-                  <p className="text-sm text-gray-600">Effective Date: {contractData.startDate || '___________'}</p>
+                  <Badge variant="outline" className="mb-2">Employment Contract</Badge>
+                  <p className="text-sm text-gray-600">Effective Date: ___________</p>
                 </div>
 
                 {/* Contract Content */}
                 <div className="prose prose-sm max-w-none">
                   <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-gray-800">
-                    {getContractContent()}
+                    {contractContent}
                   </pre>
                 </div>
               </div>

@@ -39,12 +39,34 @@ const Dashboard = () => {
   const loadDashboardData = async () => {
     try {
       setLoading(true)
-      const [analyticsData, documentsData] = await Promise.all([
-        adminService.getAnalytics(),
-        documentService.getDocuments()
-      ])
-      setAnalytics(analyticsData.analytics)
-      setDocuments(documentsData.documents || [])
+      
+      // Load real data from localStorage
+      const uploadedDocuments = JSON.parse(localStorage.getItem('uploadedDocuments') || '[]')
+      const knowledgeBase = JSON.parse(localStorage.getItem('knowledgeBase') || '[]')
+      const contracts = JSON.parse(localStorage.getItem('contracts') || '[]')
+      const conversations = JSON.parse(localStorage.getItem('conversations') || '[]')
+      
+      // Calculate real analytics
+      const realAnalytics = {
+        total_documents: uploadedDocuments.length + knowledgeBase.length,
+        total_contracts: contracts.length,
+        total_conversations: conversations.length,
+        documents_this_month: uploadedDocuments.filter(doc => {
+          const docDate = new Date(doc.created_at)
+          const now = new Date()
+          return docDate.getMonth() === now.getMonth() && docDate.getFullYear() === now.getFullYear()
+        }).length,
+        contracts_this_month: contracts.filter(contract => {
+          const contractDate = new Date(contract.created_at)
+          const now = new Date()
+          return contractDate.getMonth() === now.getMonth() && contractDate.getFullYear() === now.getFullYear()
+        }).length,
+        active_cases: contracts.filter(contract => contract.status === 'Active').length,
+        completed_tasks: contracts.filter(contract => contract.status === 'Completed').length
+      }
+      
+      setAnalytics(realAnalytics)
+      setDocuments([...uploadedDocuments, ...knowledgeBase])
     } catch (error) {
       console.error('Error loading dashboard data:', error)
     } finally {
@@ -54,25 +76,33 @@ const Dashboard = () => {
 
   const metrics = [
     {
-      title: 'Active Users',
-      value: analytics?.users?.active || '0',
-      change: `${analytics?.users?.total || 0} total users`,
-      icon: Users,
-      color: 'text-blue-600',
-      bgColor: 'bg-blue-50'
-    },
-    {
-      title: 'Documents',
-      value: analytics?.documents?.total || '0',
-      change: `${documents.length} uploaded`,
+      title: 'Total Documents',
+      value: analytics?.total_documents || '0',
+      change: `${analytics?.documents_this_month || 0} this month`,
       icon: FileText,
       color: 'text-green-600',
       bgColor: 'bg-green-50'
     },
     {
+      title: 'Active Contracts',
+      value: analytics?.total_contracts || '0',
+      change: `${analytics?.contracts_this_month || 0} this month`,
+      icon: FileText,
+      color: 'text-blue-600',
+      bgColor: 'bg-blue-50'
+    },
+    {
+      title: 'Active Cases',
+      value: analytics?.active_cases || '0',
+      change: `${analytics?.completed_tasks || 0} completed`,
+      icon: Scale,
+      color: 'text-orange-600',
+      bgColor: 'bg-orange-50'
+    },
+    {
       title: 'Conversations',
-      value: analytics?.conversations?.total || '0',
-      change: 'AI chat sessions',
+      value: analytics?.total_conversations || '0',
+      change: 'AI-powered',
       icon: MessageSquare,
       color: 'text-purple-600',
       bgColor: 'bg-purple-50'

@@ -14,22 +14,51 @@ const UserChat = () => {
   const [messages, setMessages] = useState([])
   const [isTyping, setIsTyping] = useState(false)
 
+  // Get real user data from localStorage
+  const getCurrentUser = () => {
+    try {
+      const userData = JSON.parse(localStorage.getItem('userData') || '{}')
+      return {
+        id: userData.id || 'current_user',
+        name: userData.name || 'Current User',
+        role: userData.role || 'User',
+        status: 'online',
+        avatar: userData.name ? userData.name.split(' ').map(n => n[0]).join('').toUpperCase() : 'CU'
+      }
+    } catch (error) {
+      return {
+        id: 'current_user',
+        name: 'Current User',
+        role: 'User',
+        status: 'online',
+        avatar: 'CU'
+      }
+    }
+  }
+
   // AI User and real users from database
   const onlineUsers = [
     { id: 'ai', name: 'DALI AI Assistant', role: 'AI Legal Assistant', status: 'online', avatar: 'AI', isAI: true },
-    // Real users would be loaded from database - for now showing current user
-    { id: 1, name: 'Admin User', role: 'Administrator', status: 'online', avatar: 'AU' }
+    getCurrentUser()
   ]
 
-  // Mock messages for demo
-  const mockMessages = {
-    ai: [
-      { id: 1, sender: 'DALI AI Assistant', content: 'Hello! I\'m your AI legal assistant. How can I help you today?', timestamp: new Date(Date.now() - 300000) }
-    ],
-    1: [
-      { id: 1, sender: 'Admin User', content: 'Hey, how\'s the contract review going?', timestamp: new Date(Date.now() - 300000) },
-      { id: 2, sender: 'You', content: 'Almost done, just need to check the liability clause', timestamp: new Date(Date.now() - 240000) }
-    ]
+  // Load real messages from localStorage
+  const loadMessages = (userId) => {
+    try {
+      const storedMessages = JSON.parse(localStorage.getItem(`chat_messages_${userId}`) || '[]')
+      return storedMessages
+    } catch (error) {
+      return []
+    }
+  }
+
+  // Save messages to localStorage
+  const saveMessages = (userId, messages) => {
+    try {
+      localStorage.setItem(`chat_messages_${userId}`, JSON.stringify(messages))
+    } catch (error) {
+      console.error('Error saving messages:', error)
+    }
   }
 
   const quickActions = [
@@ -51,7 +80,9 @@ const UserChat = () => {
       timestamp: new Date()
     }
 
-    setMessages(prev => [...prev, newMessage])
+    const updatedMessages = [...messages, newMessage]
+    setMessages(updatedMessages)
+    saveMessages(selectedUser.id, updatedMessages)
     setMessage('')
     setIsTyping(true)
 
@@ -70,7 +101,9 @@ const UserChat = () => {
         content: responseContent,
         timestamp: new Date()
       }
-      setMessages(prev => [...prev, userResponse])
+      const finalMessages = [...updatedMessages, userResponse]
+      setMessages(finalMessages)
+      saveMessages(selectedUser.id, finalMessages)
       setIsTyping(false)
     }, 2000)
   }
@@ -84,7 +117,8 @@ const UserChat = () => {
 
   const handleUserSelect = (user) => {
     setSelectedUser(user)
-    setMessages(mockMessages[user.id] || [])
+    const userMessages = loadMessages(user.id)
+    setMessages(userMessages)
   }
 
   const getStatusColor = (status) => {

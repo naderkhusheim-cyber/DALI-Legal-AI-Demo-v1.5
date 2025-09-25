@@ -26,8 +26,9 @@ const DocumentAnalysis = () => {
 
   const loadDocuments = async () => {
     try {
-      // Start with empty documents - only show real uploaded documents
-      setDocuments([])
+      // Load documents from localStorage
+      const uploadedDocuments = JSON.parse(localStorage.getItem('uploadedDocuments') || '[]')
+      setDocuments(uploadedDocuments)
     } catch (error) {
       console.error('Error loading documents:', error)
       setError('Failed to load documents')
@@ -84,10 +85,18 @@ const DocumentAnalysis = () => {
         status: 'Uploaded',
         size: `${(file.size / 1024 / 1024).toFixed(1)} MB`,
         insights: 0,
-        file: file
+        file: file,
+        created_at: new Date().toISOString().split('T')[0],
+        type: file.name.split('.').pop().toUpperCase()
       }
       
       setDocuments(prev => [newDocument, ...prev])
+      
+      // Store in localStorage for Database Intelligence to access
+      const existingUploads = JSON.parse(localStorage.getItem('uploadedDocuments') || '[]')
+      existingUploads.push(newDocument)
+      localStorage.setItem('uploadedDocuments', JSON.stringify(existingUploads))
+      
       setUploadProgress(100)
       
     } catch (error) {

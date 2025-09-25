@@ -12,9 +12,9 @@ import { useAIProvider } from '../contexts/AIProviderContext'
 const Settings = () => {
   const { aiProvider, setAiProvider } = useAIProvider()
   const [profile, setProfile] = useState({
-    name: 'Admin User',
-    email: 'admin@dali-legal.com',
-    title: 'Administrator'
+    name: '',
+    email: '',
+    title: ''
   })
   const [notifications, setNotifications] = useState({
     email: true,
@@ -34,26 +34,26 @@ const Settings = () => {
 
   const loadUserSettings = async () => {
     try {
-      // For now, use mock data - in production this would call the real API
-      const mockSettings = {
-        profile: {
-          name: 'Admin User',
-          email: 'admin@dali-legal.com',
-          title: 'Administrator'
-        },
-        notifications: {
-          email: true,
-          push: true,
-          caseUpdates: true
-        },
-        appearance: {
-          darkMode: false,
-          compactView: false
-        }
-      }
-      setProfile(mockSettings.profile)
-      setNotifications(mockSettings.notifications)
-      setAppearance(mockSettings.appearance)
+      // Load real user data from localStorage
+      const userData = JSON.parse(localStorage.getItem('userData') || '{}')
+      const settings = JSON.parse(localStorage.getItem('userSettings') || '{}')
+      
+      setProfile({
+        name: userData.name || 'Current User',
+        email: userData.email || 'user@example.com',
+        title: userData.role || 'User'
+      })
+      
+      setNotifications(settings.notifications || {
+        email: true,
+        push: true,
+        caseUpdates: true
+      })
+      
+      setAppearance(settings.appearance || {
+        darkMode: false,
+        compactView: false
+      })
     } catch (error) {
       console.error('Error loading settings:', error)
     }
@@ -62,8 +62,11 @@ const Settings = () => {
   const handleSaveProfile = async () => {
     setLoading(true)
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000))
+      // Save to localStorage
+      const userData = JSON.parse(localStorage.getItem('userData') || '{}')
+      const updatedUserData = { ...userData, ...profile }
+      localStorage.setItem('userData', JSON.stringify(updatedUserData))
+      
       setMessage('Profile updated successfully!')
       setTimeout(() => setMessage(''), 3000)
     } catch (error) {
